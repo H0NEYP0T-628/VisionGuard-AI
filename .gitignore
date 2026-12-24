@@ -8,6 +8,7 @@ __pycache__/
 *.pt
 *.onnx
 *.mp4
+!samples/demo.mp4
 *.avi
 .env*
 *.pem
@@ -20,3 +21,7 @@ secrets.toml
 runs/
 *.local
 Thumbs.db
+*.bundle
+*.pfx
+*.p12
+credentials*.json

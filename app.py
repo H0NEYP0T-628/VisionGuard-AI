@@ -1,4 +1,6 @@
 import hashlib
+import logging
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -22,6 +24,11 @@ background:radial-gradient(circle at 92% 0%,#164da5,transparent 50%),#0d223f}
 .hero p{max-width:620px;color:#c6def9;font-size:1.1rem}
 .eyebrow{color:#52e1f3;letter-spacing:.16em;font-size:.78rem;font-weight:700}
 .stButton button,.stDownloadButton button{border-radius:10px}
+.results{max-height:340px;overflow:auto;border:1px solid #244566;border-radius:12px}
+.results table{width:100%;font-variant-numeric:tabular-nums}
+.results th{position:sticky;top:0;background:#10213a;color:#52e1f3}
+.results td,.results th{padding:.55rem .8rem;text-align:right}
+.results tr>*:first-child{text-align:left}
 </style>""", unsafe_allow_html=True)
 s = st.session_state
 pages = ["Home", "Image Detection", "Video Detection", "Live Webcam", "Analytics", "About Project"]
@@ -54,7 +61,7 @@ def stop():
 
 
 with st.sidebar:
-    st.header("◉ VisionGuard :cyan[AI]")
+    st.header("◉ VisionGuard AI")
     page = st.radio("Workspace", pages, key="page")
     st.divider()
     st.subheader("Detection settings")
@@ -97,17 +104,32 @@ def dashboard(result, source):
             col.plotly_chart(chart, use_container_width=True)
     else:
         st.info("No detections. Try lowering confidence or clearing category filters.")
-    st.dataframe(pd.DataFrame(result.rows, columns=FIELDS), hide_index=True, use_container_width=True,
-                 column_config={"confidence": st.column_config.NumberColumn(format="%.3f")})
+    # Native st.dataframe requires PyArrow, which is blocked on some Windows hosts.
+    table = pd.DataFrame(result.rows, columns=FIELDS).to_html(
+        index=False, escape=True, border=0, formatters={"confidence": "{:.1%}".format})
+    st.html(f'<div class="results">{table}</div>')
     st.download_button("Download CSV", report(result.rows), "detections.csv", "text/csv")
 
 
 def upload(video):
-    file = st.file_uploader("Choose an MP4 or AVI clip" if video else "Choose a JPEG or PNG image",
-                            type=["mp4", "avi"] if video else ["jpg", "jpeg", "png"])
-    if not file:
-        return
-    data = file.getvalue()
+    choices = ({"Demo reel": "demo.mp4"} if video else {
+        "People": "people.jpg", "Traffic vehicles": "vehicles.jpg", "Animals": "animals.jpg",
+        "Office equipment": "office.jpg", "Household objects": "home.jpg"})
+    mode = st.radio("Video source" if video else "Image source",
+                    ["Upload a file", "Try Sample Video" if video else "Try Sample Image"],
+                    horizontal=True)
+    if mode != "Upload a file":
+        choice = st.selectbox("Sample video" if video else "Sample image", list(choices))
+        file = Path(__file__).parent / "samples" / choices[choice]
+        data = file.read_bytes()
+        if video:
+            st.video(data)
+    else:
+        file = st.file_uploader("Choose an MP4 or AVI clip" if video else "Choose a JPEG or PNG image",
+                                type=["mp4", "avi"] if video else ["jpg", "jpeg", "png"])
+        if not file:
+            return
+        data = file.getvalue()
     key = (video, file.name, hashlib.sha256(data).digest(), settings)
     if video:
         st.caption("Output is silent H.264. Use short clips for CPU processing.")
@@ -216,5 +238,6 @@ Video totals include repeated sightings. CPU speed and lighting affect live perf
 try:
     main()
 except Exception as error:
+    logging.exception("Operation failed on %s", page)
     st.error(f"Could not complete this operation. {error}")
     st.caption("Check the input, CPU setting and availability of yolov8n.pt. First use needs internet access.")
