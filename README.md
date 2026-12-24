@@ -7,7 +7,19 @@ Lahore Garrison University · Computer Vision
 
 VisionGuard is a local Streamlit application for examining objects in photos, recorded clips and webcam frames. Manual counting is slow and difficult to reproduce. This project demonstrates how a pretrained detector can locate visible objects, classify them and summarize each frame without custom training or a paid API.
 
-**Verification status** · 24 tests passed, 3 skipped, 0 failed. The development sandbox blocked dependency downloads. The full app, real model and browser workflow still require verification. See the [test report](docs/test_report.md).
+**Verified on Windows with CPU inference** · 33 tests passed with no skips or failures. See the [test report](docs/test_report.md).
+
+## Try the built-in examples
+
+Open **Image Detection → Try Sample Image**, choose **Animals**, then click **Detect objects**. The default settings produced two dog detections. Choose **Traffic vehicles**, **People**, **Office equipment** or **Household objects** to explore other scenes. Select **Upload a file** for your own input.
+
+Open **Video Detection → Try Sample Video → Demo reel** and click **Process video**. The five-second slideshow includes all five photos. The app checks each encoded frame before offering the MP4. [Sample credits, license and observed results](samples/README.md)
+
+![Annotated dogs and detection metrics](screenshots/image.png)
+
+![Office example analytics](screenshots/analytics.png)
+
+[Home](screenshots/home.png) · [Video](screenshots/video.png) · [Webcam controls](screenshots/webcam.png) · [About](screenshots/about.png)
 
 ## Workspace
 
@@ -68,11 +80,11 @@ The real inference test uses Ultralytics' bundled bus.jpg sample. The video test
 .\.venv\Scripts\python.exe tools/browser_check.py
 ~~~
 
-The browser script captures real screenshots in screenshots/ and checks chart rendering and PNG and CSV downloads. No screenshots were obtained in the restricted development session.
+The browser script captures all six pages and checks uploads, settings, sample selection, analytics and PNG, CSV and MP4 downloads. Set VISIONGUARD_CAMERA=1 to include a live Start and Stop check. The camera page screenshot is taken before Start.
 
 ## Presentation walkthrough
 
-1. Open Image Detection and select .venv/Lib/site-packages/ultralytics/assets/bus.jpg. Compare the original and annotated views.
+1. Open Image Detection, choose Try Sample Image and select Traffic vehicles. Compare the original and annotated views.
 2. Filter to person, raise confidence and rerun. Explain how confidence and IoU affect accepted boxes.
 3. Open Analytics and export the CSV. Confidence is a model score, not a measured accuracy rate.
 4. Process a short video. Contrast the final frame count with repeated observations across frames.
@@ -84,7 +96,8 @@ The model can miss small, occluded or dimly lit objects. CPU latency varies. Ima
 
 ## References and licensing
 
-- [Ultralytics YOLOv8](https://docs.ultralytics.com/models/yolov8/) supplies the pretrained model and test photo. Review [Ultralytics licensing](https://www.ultralytics.com/license) for the AGPL and enterprise options. [COCO](https://cocodataset.org/) defines the object categories.
+- [Ultralytics YOLOv8](https://docs.ultralytics.com/models/yolov8/) supplies the pretrained model and bus.jpg integration fixture. Review [Ultralytics licensing](https://www.ultralytics.com/license) for the AGPL and enterprise options. [COCO](https://cocodataset.org/) defines the object categories.
+- The bundled photos and demonstration reel use [Pexels media](samples/README.md) under the [Pexels License](https://www.pexels.com/license/).
 - [OpenCV](https://docs.opencv.org/4.x/) and [Streamlit](https://docs.streamlit.io/) provide the capture and application APIs.
 - [FFmpeg licensing](https://ffmpeg.org/legal.html) applies to the encoder build, including any GPL components such as libx264. No binary is distributed here.
 - Original project code uses [AGPL version 3](LICENSE). PyTorch, torchvision, NumPy, Pandas, Pillow, Plotly, Pytest, OpenCV, Streamlit, imageio-ffmpeg and their dependencies retain their upstream licenses. See installed distribution metadata for their notices.
