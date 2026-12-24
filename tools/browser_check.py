@@ -1,5 +1,6 @@
 """Run against a local VisionGuard server with Playwright and Chromium."""
 import os
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -59,9 +60,12 @@ with sync_playwright() as pw:
         page.get_by_text("Try Sample Image", exact=True).click()
         sample("Office equipment")
         button("Detect objects").click()
-        expect(page.locator(".results")).to_contain_text("laptop")
+        # Streamlit can briefly show old and new results during a rerun.
+        # A list assertion retries until exactly one matching panel remains.
+        results = page.locator(".results")
+        expect(results).to_have_text([re.compile("laptop")])
         navigate("Analytics")
-        expect(page.locator(".results")).to_contain_text("laptop")
+        expect(results).to_have_text([re.compile("laptop")])
         check("analytics")
         navigate("Video Detection")
         page.get_by_text("Try Sample Video", exact=True).click()
