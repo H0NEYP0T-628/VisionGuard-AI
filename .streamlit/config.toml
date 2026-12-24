@@ -1,0 +1,14 @@
+[server]
+address = "localhost"
+port = 8501
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#22d3ee"
+backgroundColor = "#071121"
+secondaryBackgroundColor = "#10213a"
+textColor = "#ecf5ff"
+font = "sans serif"
