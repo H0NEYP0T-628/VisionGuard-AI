@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     page.get_by_role("button", name="Detect objects").click()
     page.locator(".js-plotly-plot").nth(1).wait_for()
     page.screenshot(path=screens / "detection.png", full_page=True)
-    for label, signature in [("Download PNG", b"\\x89PNG"), ("Download CSV", b"category,confidence")]:
+    for label, signature in [("Download PNG", b"\x89PNG"), ("Download CSV", b"category,confidence")]:
         with page.expect_download() as event:
             page.get_by_text(label, exact=True).click()
         data = event.value.path().read_bytes()

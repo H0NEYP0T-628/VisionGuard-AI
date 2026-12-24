@@ -40,8 +40,7 @@ def model():
 
 
 def reset():
-    for key in ("conf", "iou", "classes", "labels", "gpu"):
-        s.pop(key, None)
+    s.update(conf=.35, iou=.45, classes=[], labels=True, gpu=False)
 
 
 def navigate(page):
